@@ -1,0 +1,222 @@
+{
+  "status": "ok",
+  "mode": "simulation",
+  "is_simulated": true,
+  "query": "I want to grab food during halftime from Section A, what is the best option?",
+  "intent": "queue",
+  "stages_executed": [
+    "validate",
+    "crowd_density",
+    "route_optimizer",
+    "queue_estimator",
+    "recommendations"
+  ],
+  "warnings": [
+    "All occupancy values were generated from the illustrative 'halftime' scenario profile (simulation mode) and are not supplied or measured data."
+  ],
+  "response": {
+    "crowd_level": {
+      "status": "computed",
+      "overall": "medium",
+      "density_percentage": 50.0,
+      "coverage_ratio": 1.0,
+      "is_simulated": true,
+      "zone_report": {
+        "Section A": {
+          "count": 2750,
+          "capacity": 5000,
+          "percentage": 55.0,
+          "over_capacity": false,
+          "level": "medium",
+          "trend": "unknown",
+          "data_origin": "simulated_scenario_profile"
+        },
+        "Section B": {
+          "count": 2500,
+          "capacity": 5000,
+          "percentage": 50.0,
+          "over_capacity": false,
+          "level": "medium",
+          "trend": "unknown",
+          "data_origin": "simulated_scenario_profile"
+        },
+        "Section C": {
+          "count": 2160,
+          "capacity": 4500,
+          "percentage": 48.0,
+          "over_capacity": false,
+          "level": "medium",
+          "trend": "unknown",
+          "data_origin": "simulated_scenario_profile"
+        },
+        "Section D": {
+          "count": 2070,
+          "capacity": 4500,
+          "percentage": 46.0,
+          "over_capacity": false,
+          "level": "medium",
+          "trend": "unknown",
+          "data_origin": "simulated_scenario_profile"
+        },
+        "Concourse North": {
+          "count": 1640,
+          "capacity": 2000,
+          "percentage": 82.0,
+          "over_capacity": false,
+          "level": "high",
+          "trend": "unknown",
+          "data_origin": "simulated_scenario_profile"
+        },
+        "Concourse South": {
+          "count": 700,
+          "capacity": 2000,
+          "percentage": 35.0,
+          "over_capacity": false,
+          "level": "low",
+          "trend": "unknown",
+          "data_origin": "simulated_scenario_profile"
+        },
+        "Food Court Alpha": {
+          "count": 792,
+          "capacity": 900,
+          "percentage": 88.0,
+          "over_capacity": false,
+          "level": "high",
+          "trend": "unknown",
+          "data_origin": "simulated_scenario_profile"
+        },
+        "Food Court Beta": {
+          "count": 312,
+          "capacity": 600,
+          "percentage": 52.0,
+          "over_capacity": false,
+          "level": "medium",
+          "trend": "unknown",
+          "data_origin": "simulated_scenario_profile"
+        },
+        "Entry Plaza": {
+          "count": 750,
+          "capacity": 3000,
+          "percentage": 25.0,
+          "over_capacity": false,
+          "level": "low",
+          "trend": "unknown",
+          "data_origin": "simulated_scenario_profile"
+        },
+        "VIP Lounge": {
+          "count": 325,
+          "capacity": 500,
+          "percentage": 65.0,
+          "over_capacity": false,
+          "level": "medium",
+          "trend": "unknown",
+          "data_origin": "simulated_scenario_profile"
+        }
+      },
+      "missing_zones": [],
+      "congestion_warnings": [
+        {
+          "zone": "Food Court Alpha",
+          "percentage": 88.0,
+          "type": "high_density",
+          "message": "Food Court Alpha is at 88.0% of listed capacity (>85%). Threshold-based congestion indicator only \u2014 not a safety assessment."
+        }
+      ]
+    },
+    "route": {
+      "status": "computed",
+      "routing_mode": "crowd_weighted_same_as_baseline",
+      "topology_type": "synthetic_example",
+      "is_real_venue": false,
+      "summary": "Section A \u2192 Concourse South \u2192 Food Court Beta",
+      "steps": [
+        "Go from Section A to Concourse South (55m)",
+        "Go from Concourse South to Food Court Beta (40m)"
+      ],
+      "distance_m": 95.0,
+      "estimated_walk_minutes": 1,
+      "congestion_avoided": false,
+      "avoided_zones": [],
+      "unobserved_zones_on_route": [],
+      "data_origin": "simulated_scenario_profile"
+    },
+    "wait_time": {
+      "status": "computed",
+      "service_point": "Food Court Beta",
+      "queue_length_ahead": 6,
+      "throughput_per_hour": 25.0,
+      "estimation_method": "throughput_formula",
+      "base_estimated_minutes": 14.4,
+      "phase_modifier_minutes": 3,
+      "estimated_minutes": 17,
+      "range_minutes": [
+        15,
+        20
+      ],
+      "range_note": "\u00b115% heuristic band applied to base estimate, then phase modifier added to both the estimate and range bounds (assumption, not measured accuracy).",
+      "crowd_level": "medium",
+      "data_origin": "user_supplied",
+      "queue_length_definition": "number of people waiting ahead of the user",
+      "ranked_alternatives": [
+        {
+          "service_point": "Food Court Beta",
+          "estimation_method": "throughput_formula",
+          "base_estimated_minutes": 14.4,
+          "phase_modifier_minutes": 3,
+          "estimated_minutes": 17,
+          "range_minutes": [
+            15,
+            20
+          ],
+          "data_origin": "user_supplied"
+        },
+        {
+          "service_point": "Food Court Alpha",
+          "estimation_method": "throughput_formula",
+          "base_estimated_minutes": 21.0,
+          "phase_modifier_minutes": 3,
+          "estimated_minutes": 24,
+          "range_minutes": [
+            20,
+            28
+          ],
+          "data_origin": "user_supplied"
+        }
+      ]
+    },
+    "recommendation": {
+      "primary": "High congestion threshold reached in Food Court Alpha (88.0% of listed capacity). Prefer lower-density corridors or delay movement if non-urgent.",
+      "secondary": "Threshold-based congestion indicator only \u2014 follow official venue staff guidance for safety decisions.",
+      "category": "congestion_advisory",
+      "urgency": "high",
+      "notes": [
+        "Contains illustrative values from explicit simulation mode \u2014 not supplied or measured data."
+      ]
+    }
+  },
+  "meta": {
+    "schema_version": "1.0.0",
+    "generated_at": "2026-12-26T16:51:54.525130Z",
+    "execution_path": "python_script",
+    "live_sensor_data": false,
+    "is_estimate": true,
+    "provenance": {
+      "zone_counts": "simulated_scenario_profile",
+      "queue_lengths": "user_supplied",
+      "venue_topology": "synthetic_example"
+    },
+    "assumptions": [
+      "Food Court Alpha (900) and Food Court Beta (600) split the 1,500 combined 'Food Court Area' from crowd_agent.txt.",
+      "Routing uses an example synthetic stadium topology (not a real venue map) with walk_speed_mps=1.2.",
+      "Queue formula assumes steady FIFO single-line service at the stated throughput_per_hour with a \u00b115% heuristic base range.",
+      "Event-phase modifier (+3 min) is a documented heuristic assumption added to base estimate and range bounds.",
+      "Missing zone counts were populated from the illustrative 'halftime' scenario profile because mode='simulation' was explicitly requested."
+    ],
+    "limitations": [
+      "No live sensor, camera, GPS, Wi-Fi, or ticketing feed is connected; all outputs are estimates.",
+      "Queue estimates assume steady FIFO service and do not model bursty arrivals, service interruptions, group orders, or live throughput changes.",
+      "Phase modifiers (+3 min halftime food, +5 min post-event gate) and the \u00b115% range are heuristic assumptions, not measured statistical accuracy.",
+      "Congestion warnings are occupancy-threshold indicators only and are not structural, fire, or crowd-safety assessments."
+    ]
+  }
+}

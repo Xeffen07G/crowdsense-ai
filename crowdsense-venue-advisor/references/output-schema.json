@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CrowdSense Venue Advisor Output Schema",
+  "type": "object",
+  "oneOf": [
+    { "$ref": "#/$defs/ok_response" },
+    { "$ref": "#/$defs/invalid_input_response" }
+  ],
+  "$defs": {
+    "ok_response": {
+      "type": "object",
+      "required": ["status", "mode", "is_simulated", "query", "intent", "stages_executed", "warnings", "response", "meta"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "const": "ok" },
+        "mode": { "enum": ["supplied_data", "simulation"] },
+        "is_simulated": { "type": "boolean" },
+        "query": { "type": "string", "minLength": 1 },
+        "intent": { "enum": ["navigation", "queue", "crowd", "experience", "all"] },
+        "stages_executed": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "warnings": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "response": {
+          "type": "object",
+          "required": ["crowd_level", "route", "wait_time", "recommendation"],
+          "additionalProperties": false,
+          "properties": {
+            "crowd_level": {
+              "type": "object",
+              "required": ["status", "overall", "density_percentage", "coverage_ratio", "is_simulated", "zone_report", "missing_zones", "congestion_warnings"],
+              "additionalProperties": false,
+              "properties": {
+                "status": { "enum": ["computed", "partial", "unavailable"] },
+                "overall": { "enum": ["low", "medium", "high", "unknown"] },
+                "density_percentage": { "type": ["number", "null"] },
+                "coverage_ratio": { "type": "number", "minimum": 0, "maximum": 1 },
+                "is_simulated": { "type": "boolean" },
+                "zone_report": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": ["count", "capacity", "percentage", "over_capacity", "level", "trend", "data_origin"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "count": { "type": "integer", "minimum": 0 },
+                      "capacity": { "type": "integer", "minimum": 1 },
+                      "percentage": { "type": "number", "minimum": 0 },
+                      "over_capacity": { "type": "boolean" },
+                      "level": { "enum": ["low", "medium", "high"] },
+                      "trend": { "enum": ["increasing", "stable", "decreasing", "unknown"] },
+                      "data_origin": { "enum": ["user_supplied", "simulated_scenario_profile"] }
+                    }
+                  }
+                },
+                "missing_zones": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                },
+                "congestion_warnings": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["zone", "percentage", "type", "message"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "zone": { "type": "string" },
+                      "percentage": { "type": "number" },
+                      "type": { "enum": ["high_density", "over_capacity"] },
+                      "message": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            },
+            "route": {
+              "type": "object",
+              "required": ["status", "routing_mode", "topology_type", "is_real_venue", "summary", "steps", "distance_m", "estimated_walk_minutes", "congestion_avoided", "avoided_zones", "unobserved_zones_on_route", "data_origin"],
+              "additionalProperties": false,
+              "properties": {
+                "status": { "enum": ["computed", "skipped", "unreachable"] },
+                "routing_mode": {
+                  "enum": [
+                    "skipped",
+                    "unreachable",
+                    "baseline_distance_only",
+                    "crowd_weighted_same_as_baseline",
+                    "crowd_weighted_rerouted",
+                    "crowd_weighted_all_congested"
+                  ]
+                },
+                "topology_type": { "enum": ["synthetic_example", "user_supplied"] },
+                "is_real_venue": { "type": "boolean" },
+                "summary": { "type": ["string", "null"] },
+                "steps": { "type": "array", "items": { "type": "string" } },
+                "distance_m": { "type": ["number", "null"] },
+                "estimated_walk_minutes": { "type": ["integer", "null"] },
+                "congestion_avoided": { "type": "boolean" },
+                "avoided_zones": { "type": "array", "items": { "type": "string" } },
+                "unobserved_zones_on_route": { "type": "array", "items": { "type": "string" } },
+                "data_origin": {
+                  "enum": [
+                    "not_computed",
+                    "user_supplied",
+                    "partial_user_supplied",
+                    "simulated_scenario_profile",
+                    "distance_only_no_crowd_data"
+                  ]
+                }
+              }
+            },
+            "wait_time": {
+              "type": "object",
+              "required": [
+                "status",
+                "service_point",
+                "queue_length_definition",
+                "queue_length_ahead",
+                "throughput_per_hour",
+                "estimation_method",
+                "base_estimated_minutes",
+                "phase_modifier_minutes",
+                "estimated_minutes",
+                "range_minutes",
+                "range_note",
+                "crowd_level",
+                "data_origin",
+                "ranked_alternatives"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "status": { "enum": ["computed", "unavailable", "skipped"] },
+                "service_point": { "type": ["string", "null"] },
+                "queue_length_definition": { "const": "number of people waiting ahead of the user" },
+                "queue_length_ahead": { "type": ["integer", "null"], "minimum": 0 },
+                "throughput_per_hour": { "type": ["number", "null"] },
+                "estimation_method": { "enum": ["throughput_formula", "density_tier_rough_estimate", "unavailable", "skipped"] },
+                "base_estimated_minutes": { "type": ["number", "null"] },
+                "phase_modifier_minutes": { "type": "integer" },
+                "estimated_minutes": { "type": ["integer", "null"] },
+                "range_minutes": {
+                  "type": ["array", "null"],
+                  "prefixItems": [{ "type": "integer" }, { "type": "integer" }],
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "range_note": { "type": ["string", "null"] },
+                "crowd_level": { "enum": ["low", "medium", "high", "unknown"] },
+                "data_origin": {
+                  "enum": [
+                    "not_computed",
+                    "user_supplied",
+                    "derived_from_user_occupancy",
+                    "simulated_scenario_profile",
+                    "unavailable"
+                  ]
+                },
+                "ranked_alternatives": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["service_point", "estimation_method", "base_estimated_minutes", "phase_modifier_minutes", "estimated_minutes", "range_minutes", "data_origin"],
+                    "properties": {
+                      "service_point": { "type": "string" },
+                      "estimation_method": { "type": "string" },
+                      "base_estimated_minutes": { "type": ["number", "null"] },
+                      "phase_modifier_minutes": { "type": "integer" },
+                      "estimated_minutes": { "type": ["integer", "null"] },
+                      "range_minutes": { "type": ["array", "null"] },
+                      "data_origin": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            },
+            "recommendation": {
+              "type": "object",
+              "required": ["primary", "secondary", "category", "urgency", "notes"],
+              "additionalProperties": false,
+              "properties": {
+                "primary": { "type": "string" },
+                "secondary": { "type": "string" },
+                "category": { "enum": ["dining", "timing", "comfort", "exploration", "upgrade", "congestion_advisory", "data_needed"] },
+                "urgency": { "enum": ["low", "medium", "high"] },
+                "notes": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "meta": {
+          "type": "object",
+          "required": ["schema_version", "generated_at", "execution_path", "live_sensor_data", "is_estimate", "provenance", "assumptions", "limitations"],
+          "additionalProperties": false,
+          "properties": {
+            "schema_version": { "const": "1.0.0" },
+            "generated_at": { "type": ["string", "null"] },
+            "execution_path": { "enum": ["python_script", "manual_fallback"] },
+            "live_sensor_data": { "const": false },
+            "is_estimate": { "const": true },
+            "provenance": {
+              "type": "object",
+              "required": ["zone_counts", "queue_lengths", "venue_topology"],
+              "properties": {
+                "zone_counts": { "enum": ["user_supplied", "partial_user_supplied", "simulated_scenario_profile", "mixed_user_and_simulated", "missing"] },
+                "queue_lengths": { "enum": ["user_supplied", "partial_user_supplied", "missing"] },
+                "venue_topology": { "enum": ["synthetic_example", "user_supplied"] }
+              }
+            },
+            "assumptions": { "type": "array", "items": { "type": "string" } },
+            "limitations": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "invalid_input_response": {
+      "type": "object",
+      "required": ["status", "mode", "query", "errors", "warnings", "valid_options", "meta"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "const": "invalid_input" },
+        "mode": { "type": ["string", "null"] },
+        "query": { "type": ["string", "null"] },
+        "errors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["code", "field", "received", "message", "suggestions"],
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "enum": [
+                  "UNKNOWN_NODE",
+                  "UNKNOWN_ZONE",
+                  "MISSING_REQUIRED_FIELD",
+                  "INVALID_VALUE",
+                  "INVALID_MODE",
+                  "INVALID_THROUGHPUT",
+                  "INVALID_JSON",
+                  "INVALID_VENUE_GRAPH"
+                ]
+              },
+              "field": { "type": "string" },
+              "received": {},
+              "message": { "type": "string" },
+              "suggestions": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "warnings": { "type": "array", "items": { "type": "string" } },
+        "valid_options": {
+          "type": "object",
+          "required": ["modes", "event_phases", "service_types", "zones", "nodes"],
+          "properties": {
+            "modes": { "type": "array", "items": { "type": "string" } },
+            "event_phases": { "type": "array", "items": { "type": "string" } },
+            "service_types": { "type": "array", "items": { "type": "string" } },
+            "zones": { "type": "array", "items": { "type": "string" } },
+            "nodes": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "meta": {
+          "type": "object",
+          "required": ["schema_version", "generated_at", "execution_path", "live_sensor_data"],
+          "additionalProperties": false,
+          "properties": {
+            "schema_version": { "const": "1.0.0" },
+            "generated_at": { "type": ["string", "null"] },
+            "execution_path": { "enum": ["python_script", "manual_fallback"] },
+            "live_sensor_data": { "const": false }
+          }
+        }
+      }
+    }
+  }
+}

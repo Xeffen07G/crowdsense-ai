@@ -1,0 +1,238 @@
+{
+  "schema_version": "1.0.0",
+  "topology_type": "synthetic_example",
+  "is_real_venue": false,
+  "label": "Example synthetic stadium topology — not a real venue map",
+  "walk_speed_mps": 1.2,
+  "zones": {
+    "Section A": {
+      "capacity": 5000,
+      "type": "seating"
+    },
+    "Section B": {
+      "capacity": 5000,
+      "type": "seating"
+    },
+    "Section C": {
+      "capacity": 4500,
+      "type": "seating"
+    },
+    "Section D": {
+      "capacity": 4500,
+      "type": "seating"
+    },
+    "Concourse North": {
+      "capacity": 2000,
+      "type": "walkway"
+    },
+    "Concourse South": {
+      "capacity": 2000,
+      "type": "walkway"
+    },
+    "Food Court Alpha": {
+      "capacity": 900,
+      "type": "service",
+      "assumption_note": "Split from the 1,500 combined 'Food Court Area' listed in crowd_agent.txt (Alpha=900, Beta=600)."
+    },
+    "Food Court Beta": {
+      "capacity": 600,
+      "type": "service",
+      "assumption_note": "Split from the 1,500 combined 'Food Court Area' listed in crowd_agent.txt (Alpha=900, Beta=600)."
+    },
+    "Entry Plaza": {
+      "capacity": 3000,
+      "type": "ingress_egress"
+    },
+    "VIP Lounge": {
+      "capacity": 500,
+      "type": "premium"
+    }
+  },
+  "service_points": {
+    "Food Court Alpha": {
+      "service_type": "food",
+      "zone": "Food Court Alpha",
+      "node": "Food Court Alpha",
+      "capacity_tier": "high",
+      "throughput_per_hour": 40
+    },
+    "Food Court Beta": {
+      "service_type": "food",
+      "zone": "Food Court Beta",
+      "node": "Food Court Beta",
+      "capacity_tier": "medium",
+      "throughput_per_hour": 25
+    },
+    "Restroom Block 1": {
+      "service_type": "restroom",
+      "zone": "Concourse North",
+      "node": "Restroom Block 1",
+      "capacity_tier": "medium",
+      "throughput_per_hour": null,
+      "assumption_note": "No numeric throughput specified in queue_agent.txt."
+    },
+    "Restroom Block 2": {
+      "service_type": "restroom",
+      "zone": "Concourse North",
+      "node": "Restroom Block 2",
+      "capacity_tier": "medium",
+      "throughput_per_hour": null,
+      "assumption_note": "No numeric throughput specified in queue_agent.txt."
+    },
+    "Restroom Block 3": {
+      "service_type": "restroom",
+      "zone": "Concourse South",
+      "node": "Restroom Block 3",
+      "capacity_tier": "medium",
+      "throughput_per_hour": null,
+      "assumption_note": "No numeric throughput specified in queue_agent.txt."
+    },
+    "Restroom Block 4": {
+      "service_type": "restroom",
+      "zone": "Concourse South",
+      "node": "Restroom Block 4",
+      "capacity_tier": "medium",
+      "throughput_per_hour": null,
+      "assumption_note": "No numeric throughput specified in queue_agent.txt."
+    },
+    "Merchandise Zone": {
+      "service_type": "merchandise",
+      "zone": "Entry Plaza",
+      "node": "Merchandise Zone",
+      "capacity_tier": "low",
+      "throughput_per_hour": 15
+    },
+    "Main Gate": {
+      "service_type": "gate",
+      "zone": "Entry Plaza",
+      "node": "Main Gate",
+      "capacity_tier": "high",
+      "throughput_per_hour": 120
+    },
+    "North Gate": {
+      "service_type": "gate",
+      "zone": "Entry Plaza",
+      "node": "North Gate",
+      "capacity_tier": "high",
+      "throughput_per_hour": 120
+    },
+    "South Gate": {
+      "service_type": "gate",
+      "zone": "Entry Plaza",
+      "node": "South Gate",
+      "capacity_tier": "high",
+      "throughput_per_hour": 120
+    },
+    "East Gate": {
+      "service_type": "gate",
+      "zone": "Entry Plaza",
+      "node": "East Gate",
+      "capacity_tier": "high",
+      "throughput_per_hour": 120
+    }
+  },
+  "scenario_profiles": {
+    "description": "Illustrative occupancy ratios used ONLY when mode='simulation' is explicitly requested.",
+    "pre-event": {
+      "Section A": 0.28,
+      "Section B": 0.25,
+      "Section C": 0.20,
+      "Section D": 0.22,
+      "Concourse North": 0.58,
+      "Concourse South": 0.48,
+      "Food Court Alpha": 0.35,
+      "Food Court Beta": 0.28,
+      "Entry Plaza": 0.82,
+      "VIP Lounge": 0.45
+    },
+    "during": {
+      "Section A": 0.88,
+      "Section B": 0.80,
+      "Section C": 0.74,
+      "Section D": 0.72,
+      "Concourse North": 0.25,
+      "Concourse South": 0.20,
+      "Food Court Alpha": 0.28,
+      "Food Court Beta": 0.18,
+      "Entry Plaza": 0.15,
+      "VIP Lounge": 0.55
+    },
+    "halftime": {
+      "Section A": 0.55,
+      "Section B": 0.50,
+      "Section C": 0.48,
+      "Section D": 0.46,
+      "Concourse North": 0.82,
+      "Concourse South": 0.35,
+      "Food Court Alpha": 0.88,
+      "Food Court Beta": 0.52,
+      "Entry Plaza": 0.25,
+      "VIP Lounge": 0.65
+    },
+    "post-event": {
+      "Section A": 0.32,
+      "Section B": 0.30,
+      "Section C": 0.28,
+      "Section D": 0.25,
+      "Concourse North": 0.76,
+      "Concourse South": 0.68,
+      "Food Court Alpha": 0.20,
+      "Food Court Beta": 0.15,
+      "Entry Plaza": 0.90,
+      "VIP Lounge": 0.30
+    }
+  },
+  "nodes": [
+    { "id": "Main Gate", "zone": "Entry Plaza", "level": "ground" },
+    { "id": "North Gate", "zone": "Entry Plaza", "level": "ground" },
+    { "id": "South Gate", "zone": "Entry Plaza", "level": "ground" },
+    { "id": "East Gate", "zone": "Entry Plaza", "level": "ground" },
+    { "id": "Merchandise Zone", "zone": "Entry Plaza", "level": "ground" },
+    { "id": "First Aid Station", "zone": "Concourse South", "level": "concourse" },
+    { "id": "VIP Lounge", "zone": "VIP Lounge", "level": "concourse" },
+    { "id": "Concourse North", "zone": "Concourse North", "level": "concourse" },
+    { "id": "Concourse South", "zone": "Concourse South", "level": "concourse" },
+    { "id": "Section A", "zone": "Section A", "level": "seating" },
+    { "id": "Section B", "zone": "Section B", "level": "seating" },
+    { "id": "Section C", "zone": "Section C", "level": "seating" },
+    { "id": "Section D", "zone": "Section D", "level": "seating" },
+    { "id": "Food Court Alpha", "zone": "Food Court Alpha", "level": "concourse" },
+    { "id": "Food Court Beta", "zone": "Food Court Beta", "level": "concourse" },
+    { "id": "Restroom Block 1", "zone": "Concourse North", "level": "concourse" },
+    { "id": "Restroom Block 2", "zone": "Concourse North", "level": "concourse" },
+    { "id": "Restroom Block 3", "zone": "Concourse South", "level": "concourse" },
+    { "id": "Restroom Block 4", "zone": "Concourse South", "level": "concourse" }
+  ],
+  "edges": [
+    { "from": "Main Gate", "to": "Concourse North", "distance_m": 60, "corridor_zone": "Concourse North", "include_endpoint_zones": false },
+    { "from": "Main Gate", "to": "Concourse South", "distance_m": 75, "corridor_zone": "Concourse South", "include_endpoint_zones": false },
+    { "from": "Main Gate", "to": "Merchandise Zone", "distance_m": 30, "corridor_zone": "Entry Plaza", "include_endpoint_zones": false },
+    { "from": "North Gate", "to": "Concourse North", "distance_m": 40, "corridor_zone": "Concourse North", "include_endpoint_zones": false },
+    { "from": "South Gate", "to": "Concourse South", "distance_m": 40, "corridor_zone": "Concourse South", "include_endpoint_zones": false },
+    { "from": "East Gate", "to": "Concourse North", "distance_m": 70, "corridor_zone": "Concourse North", "include_endpoint_zones": false },
+    { "from": "East Gate", "to": "Concourse South", "distance_m": 70, "corridor_zone": "Concourse South", "include_endpoint_zones": false },
+    { "from": "Merchandise Zone", "to": "Concourse South", "distance_m": 55, "corridor_zone": "Concourse South", "include_endpoint_zones": false },
+
+    { "from": "Section A", "to": "Concourse North", "distance_m": 35, "corridor_zone": "Concourse North", "include_endpoint_zones": false },
+    { "from": "Section A", "to": "Concourse South", "distance_m": 55, "corridor_zone": "Concourse South", "include_endpoint_zones": false },
+    { "from": "Section B", "to": "Concourse North", "distance_m": 45, "corridor_zone": "Concourse North", "include_endpoint_zones": false },
+    { "from": "Section B", "to": "Concourse South", "distance_m": 45, "corridor_zone": "Concourse South", "include_endpoint_zones": false },
+    { "from": "Section C", "to": "Concourse South", "distance_m": 35, "corridor_zone": "Concourse South", "include_endpoint_zones": false },
+    { "from": "Section D", "to": "Concourse South", "distance_m": 45, "corridor_zone": "Concourse South", "include_endpoint_zones": false },
+    { "from": "Section D", "to": "Concourse North", "distance_m": 55, "corridor_zone": "Concourse North", "include_endpoint_zones": false },
+
+    { "from": "Concourse North", "to": "Food Court Alpha", "distance_m": 35, "corridor_zone": "Concourse North", "include_endpoint_zones": true },
+    { "from": "Concourse South", "to": "Food Court Beta", "distance_m": 40, "corridor_zone": "Concourse South", "include_endpoint_zones": true },
+    { "from": "Concourse South", "to": "Food Court Alpha", "distance_m": 85, "corridor_zone": "Concourse South", "include_endpoint_zones": false },
+    { "from": "Concourse North", "to": "Food Court Beta", "distance_m": 85, "corridor_zone": "Concourse North", "include_endpoint_zones": false },
+
+    { "from": "Concourse North", "to": "Restroom Block 1", "distance_m": 25, "corridor_zone": "Concourse North", "include_endpoint_zones": false },
+    { "from": "Concourse North", "to": "Restroom Block 2", "distance_m": 30, "corridor_zone": "Concourse North", "include_endpoint_zones": false },
+    { "from": "Concourse South", "to": "Restroom Block 3", "distance_m": 25, "corridor_zone": "Concourse South", "include_endpoint_zones": false },
+    { "from": "Concourse South", "to": "Restroom Block 4", "distance_m": 30, "corridor_zone": "Concourse South", "include_endpoint_zones": false },
+
+    { "from": "Concourse South", "to": "First Aid Station", "distance_m": 35, "corridor_zone": "Concourse South", "include_endpoint_zones": false },
+    { "from": "Concourse North", "to": "VIP Lounge", "distance_m": 50, "corridor_zone": "Concourse North", "include_endpoint_zones": true },
+    { "from": "Concourse South", "to": "VIP Lounge", "distance_m": 65, "corridor_zone": "Concourse South", "include_endpoint_zones": true }
+  ]
+}
