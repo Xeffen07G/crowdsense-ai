@@ -1,8 +1,8 @@
-"""Isolated temporary-file compatibility tests matching Agensi's execution model.
+"""Isolated temporary-file compatibility tests for all 3 generated scripts.
 
-Copies ONLY `scripts/analyze_venue.py` and `scripts/route_and_advise.py` into
-separate empty temp directories (no sibling modules, no reference files) and
-executes all 10 required compatibility checks.
+Copies `validate_input.py`, `analyze_crowd_queue.py`, and `route_and_advise.py`
+into three separate empty temp directories (no sibling modules, no reference
+files) and executes all required scenarios.
 """
 
 import json
@@ -14,13 +14,14 @@ import unittest
 from pathlib import Path
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
-STAGE1_SRC = SKILL_ROOT / "scripts" / "analyze_venue.py"
-STAGE2_SRC = SKILL_ROOT / "scripts" / "route_and_advise.py"
+SCRIPTS_DIR = SKILL_ROOT / "scripts"
 SCHEMA_PATH = SKILL_ROOT / "references" / "output-schema.json"
+SCRIPT_NAMES = ("validate_input.py", "analyze_crowd_queue.py", "route_and_advise.py")
 
 
-def _logic_size(script_path: Path, marker: str) -> int:
+def _logic_size(script_path: Path) -> int:
     text = script_path.read_text(encoding="utf-8")
+    marker = "EMBEDDED_VENUE_MODEL_JSON = r'''"
     start = text.index(marker) + len(marker)
     end = text.index("'''", start)
     data_bytes = len(text[start:end].encode("utf-8"))
@@ -31,40 +32,38 @@ class TestPackagedStandalone(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
-        cls.tmp1_obj = tempfile.TemporaryDirectory()
-        cls.tmp2_obj = tempfile.TemporaryDirectory()
-        cls.tmp1 = Path(cls.tmp1_obj.name)
-        cls.tmp2 = Path(cls.tmp2_obj.name)
-        cls.stage1 = cls.tmp1 / "analyze_venue.py"
-        cls.stage2 = cls.tmp2 / "route_and_advise.py"
-        shutil.copy2(STAGE1_SRC, cls.stage1)
-        shutil.copy2(STAGE2_SRC, cls.stage2)
+        cls.tmp_objs = [tempfile.TemporaryDirectory() for _ in SCRIPT_NAMES]
+        cls.tmp_dirs = [Path(t.name) for t in cls.tmp_objs]
+        cls.isolated_paths = []
+        for d, name in zip(cls.tmp_dirs, SCRIPT_NAMES):
+            dst = d / name
+            shutil.copy2(SCRIPTS_DIR / name, dst)
+            cls.isolated_paths.append(dst)
 
     @classmethod
     def tearDownClass(cls):
-        cls.tmp1_obj.cleanup()
-        cls.tmp2_obj.cleanup()
+        for t in cls.tmp_objs:
+            t.cleanup()
 
     def _run_pipeline(self, raw_input: str) -> tuple[int, dict]:
-        p1 = subprocess.run(
-            [sys.executable, str(self.stage1), "--no-timestamp"],
-            input=raw_input,
-            text=True,
-            capture_output=True,
-            cwd=str(self.tmp1),
-            check=False,
-        )
-        self.assertEqual(p1.stderr, "", f"Stage 1 stderr: {p1.stderr}")
-        p2 = subprocess.run(
-            [sys.executable, str(self.stage2)],
-            input=p1.stdout,
-            text=True,
-            capture_output=True,
-            cwd=str(self.tmp2),
-            check=False,
-        )
-        self.assertEqual(p2.stderr, "", f"Stage 2 stderr: {p2.stderr}")
-        return p2.returncode, json.loads(p2.stdout)
+        data = raw_input
+        rc = 0
+        for idx, (script, cwd) in enumerate(zip(self.isolated_paths, self.tmp_dirs)):
+            cmd = [sys.executable, str(script)]
+            if idx == 0:
+                cmd.append("--no-timestamp")
+            proc = subprocess.run(
+                cmd,
+                input=data,
+                text=True,
+                capture_output=True,
+                cwd=str(cwd),
+                check=False,
+            )
+            self.assertEqual(proc.stderr, "", f"{script.name} stderr: {proc.stderr}")
+            data = proc.stdout
+            rc = proc.returncode
+        return rc, json.loads(data)
 
     def test_01_normal_supplied_data_request(self):
         payload = {
@@ -157,8 +156,8 @@ class TestPackagedStandalone(unittest.TestCase):
         self.assertEqual(o2["errors"][0]["code"], "UNKNOWN_NODE")
 
     def test_08_sibling_files_unavailable_in_separate_temp_dirs(self):
-        self.assertEqual([p.name for p in self.tmp1.iterdir()], ["analyze_venue.py"])
-        self.assertEqual([p.name for p in self.tmp2.iterdir()], ["route_and_advise.py"])
+        for d, name in zip(self.tmp_dirs, SCRIPT_NAMES):
+            self.assertEqual([p.name for p in d.iterdir()], [name])
         code, out = self._run_pipeline(json.dumps({"query": "Any data?"}))
         self.assertEqual(code, 0)
         self.assertEqual(out["response"]["crowd_level"]["status"], "unavailable")
@@ -172,11 +171,10 @@ class TestPackagedStandalone(unittest.TestCase):
         for forbidden in ("model", "agents_response_time_ms", "confidence"):
             self.assertNotIn(forbidden, out["meta"])
 
-    def test_10_both_scripts_under_20kb_logic_agensi_guideline(self):
-        s1_logic = _logic_size(STAGE1_SRC, "EMBEDDED_DATA_JSON = r'''")
-        s2_logic = _logic_size(STAGE2_SRC, "EMBEDDED_TOPOLOGY_JSON = r'''")
-        self.assertLess(s1_logic, 20 * 1024, f"analyze_venue.py logic={s1_logic} B >= 20 KB")
-        self.assertLess(s2_logic, 20 * 1024, f"route_and_advise.py logic={s2_logic} B >= 20 KB")
+    def test_10_all_scripts_under_20kb_logic_agensi_guideline(self):
+        for name in SCRIPT_NAMES:
+            sz = _logic_size(SCRIPTS_DIR / name)
+            self.assertLess(sz, 20 * 1024, f"{name} logic={sz} B >= 20 KB")
 
 
 if __name__ == "__main__":

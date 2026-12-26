@@ -5,7 +5,7 @@ license: MIT
 compatibility: Optional Python 3.9+ (standard library only) for deterministic script execution. Each script is self-contained and runs from a temporary file with no sibling imports or package file reads. Core instructions also work without script execution via manual fallback. No network, database, or live sensor access required.
 metadata:
   author: CrowdSense AI
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # CrowdSense Venue Advisor
@@ -66,17 +66,18 @@ Map the user's request into a JSON object matching:
 
 > Do not assume the host platform automatically executes bundled scripts. Run this only when your environment supports executing Python 3.9+ scripts.
 
-Both shipped scripts under `scripts/` are **100% self-contained**: standard library only, **zero sibling module imports**, **embedded data**, and **under Agensi's 20 KB logic guideline per script**:
+All three shipped scripts under `scripts/` are **100% self-contained** and deterministically generated from `src/` via `tools/build.py`: standard library only, **zero sibling module imports**, **embedded data**, and **comfortably under Agensi's 20 KB logic guideline per script**:
 
-1. `scripts/analyze_venue.py` — Stage 1: validates input, computes crowd density and queue wait times (embeds zones, service points, and scenario profiles).
-2. `scripts/route_and_advise.py` — Stage 2: runs weighted Dijkstra routing and generates contextual recommendations (embeds the example synthetic stadium topology; passes `invalid_input` straight through).
+1. `scripts/validate_input.py` — Stage 1: validates input JSON and emits normalized payload (or `invalid_input` with exit code `2`).
+2. `scripts/analyze_crowd_queue.py` — Stage 2: computes crowd density and queue wait times (passes `invalid_input` straight through).
+3. `scripts/route_and_advise.py` — Stage 3: runs weighted Dijkstra routing, generates contextual recommendations, and outputs the final schema-compliant JSON (passes `invalid_input` straight through).
 
 ```bash
 # Write each script unchanged to a temp path, chain via JSON stdin/stdout, then remove temp files.
-python3 /tmp/analyze_venue.py --input request.json | python3 /tmp/route_and_advise.py
+python3 /tmp/validate_input.py --input request.json | python3 /tmp/analyze_crowd_queue.py | python3 /tmp/route_and_advise.py
 ```
 
-Optional flags on `analyze_venue.py`:
+Optional flags on `validate_input.py`:
 - `--venue path/to/custom-venue.json` — override the embedded example synthetic topology with a user-supplied venue graph (or pass `custom_venue_graph` directly inside the JSON input).
 - `--no-timestamp` — set `meta.generated_at` to `null` for reproducible diffs/tests.
 
@@ -84,7 +85,7 @@ Exit code `0` indicates `status: "ok"`; exit code `2` indicates `status: "invali
 
 ### Option B: Manual Fallback (When Script Execution Is Unavailable)
 
-If the host environment cannot execute `scripts/advise.py`, follow `references/rules-and-assumptions.md` directly and set `"execution_path": "manual_fallback"` in `meta`:
+If the host environment cannot execute the scripts in `scripts/`, follow `references/rules-and-assumptions.md` directly and set `"execution_path": "manual_fallback"` in `meta`:
 
 1. **Crowd density:** Apply `round((count / capacity) * 100, 1)` without clamping above `100%`. Only compute supplied zones in `supplied_data` mode. Emit congestion warnings (with non-safety disclaimer) at `>85%` and `>100%`.
 2. **Queue wait times:**
@@ -92,7 +93,7 @@ If the host environment cannot execute `scripts/advise.py`, follow `references/r
    - When `queue_length` is omitted and zone occupancy is known, use the rough density-tier estimates (`low: 3 [2,4]`, `medium: 7 [5,8]`, `high: 13 [10,15]`) and add the phase modifier in the same way.
    - Clearly label manual arithmetic as less reliable than script execution.
 3. **Routing limitations in manual fallback:**
-   - **Do NOT claim exact route optimality** when you cannot execute Dijkstra's algorithm in `scripts/advise.py`.
+   - **Do NOT claim exact route optimality** when you cannot execute Dijkstra's algorithm in `scripts/route_and_advise.py`.
    - For simple 1–2 hop queries, show the edges you inspected and label the result as **approximate**.
    - For complex or multi-hop graphs with competing congestion penalties, explicitly return a **limitation** explaining that reliable optimal pathfinding requires deterministic execution, rather than inventing an optimal route.
 
